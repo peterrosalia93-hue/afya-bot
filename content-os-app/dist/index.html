@@ -11,7 +11,7 @@
       <aside class="sidebar">
         <div>
           <p class="eyebrow">Content OS MVP</p>
-          <h1>Local dashboard for idea → draft → approval → publish</h1>
+          <h1>Local dashboard for idea to draft to approval to publish</h1>
           <p class="muted">
             Manual-first operating system for content planning. Local-only storage. No live posting integrations.
           </p>
@@ -76,7 +76,21 @@
         </section>
 
         <section id="plannerView" class="view">
-          <div class="planner-grid" id="plannerGrid"></div>
+          <div class="planner-layout">
+            <article class="panel weekly-card">
+              <div class="section-heading">
+                <h2>Weekly content calendar</h2>
+                <span>Operating rhythm</span>
+              </div>
+              <div class="weekly-grid">
+                <label class="full-span">Weekly thesis<textarea id="weeklyThesis" rows="3"></textarea></label>
+                <label>Priority projects<textarea id="priorityProjects" rows="4"></textarea></label>
+                <label>Approval checkpoints<textarea id="approvalCheckpoints" rows="4"></textarea></label>
+                <label class="full-span">Reuse opportunities<textarea id="reuseOpportunities" rows="3"></textarea></label>
+              </div>
+            </article>
+            <div class="planner-grid" id="plannerGrid"></div>
+          </div>
         </section>
 
         <section id="packsView" class="view">
@@ -103,6 +117,10 @@
             <article class="panel pack-card">
               <div class="section-heading"><h2>Approval carryover</h2><span id="carryCount">0</span></div>
               <div id="carryList" class="pack-stack"></div>
+            </article>
+            <article class="panel pack-card">
+              <div class="section-heading"><h2>Pack history</h2><span id="packHistoryCount">0</span></div>
+              <div id="packHistory" class="pack-stack"></div>
             </article>
           </div>
         </section>

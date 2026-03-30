@@ -47,6 +47,8 @@ textarea { resize: vertical; }
 label { display:grid; gap:8px; color:#c7d0ef; font-size:0.95rem; }
 input, select, textarea { width:100%; border:1px solid rgba(255,255,255,0.08); background: rgba(7,11,22,0.9); color:#f5f7fb; border-radius:14px; padding:12px 14px; }
 .full-span { grid-column: 1 / -1; }
+.planner-layout { display:grid; gap:16px; }
+.weekly-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
 .planner-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
 .planner-card { min-height:240px; }
 .planner-entry { display:grid; gap:10px; }
@@ -56,5 +58,5 @@ input, select, textarea { width:100%; border:1px solid rgba(255,255,255,0.08); b
 .view.active { display:block; }
 .pack-content { display:grid; gap:18px; }
 .pack-content ul, .pack-content ol { margin:8px 0 0; padding-left:20px; color:#dce3ff; }
-@media (max-width:1280px){ .app-shell{grid-template-columns:1fr;} .sidebar{border-right:0;border-bottom:1px solid rgba(255,255,255,0.08);} .content-grid,.pack-layout,.planner-grid{grid-template-columns:1fr;} }
+@media (max-width:1280px){ .app-shell{grid-template-columns:1fr;} .sidebar{border-right:0;border-bottom:1px solid rgba(255,255,255,0.08);} .content-grid,.pack-layout,.planner-grid,.weekly-grid{grid-template-columns:1fr;} }
 @media (max-width:760px){ .sidebar,.main-panel{padding:18px;} .form-grid,.metric-grid{grid-template-columns:1fr;} .topbar{flex-direction:column;align-items:flex-start;} }

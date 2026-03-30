@@ -6,6 +6,12 @@ const approvalFlow = ['not-needed', 'pending', 'in-review', 'approved', 'rejecte
 
 const defaultState = {
   selectedId: 'item-1',
+  weeklyPlan: {
+    thesis: 'Turn research into one short-form asset and one authority post each day.',
+    priorityProjects: ['Content OS MVP', 'AI filmmaking workflow'],
+    approvalCheckpoints: ['Review spirituality claims before publish', 'Review founder posts before Friday slots'],
+    reuseOpportunities: ['Turn approved short into X thread', 'Expand founder lesson into carousel'],
+  },
   items: [
     {
       id: 'item-1',
@@ -16,9 +22,9 @@ const defaultState = {
       platformTargets: ['Instagram', 'TikTok', 'X'],
       objective: 'Authority-building',
       audience: 'Curious seekers and cultural storytellers',
-      hook: 'What if half the spiritual “facts” online are just recycled guesswork?',
+      hook: 'What if half the spiritual facts online are just recycled guesswork?',
       body: 'Use research notes to separate grounded cultural wisdom from internet mythology, then turn the nuance into a concise short-form explainer.',
-      cta: 'Comment “part 2” for the next breakdown.',
+      cta: 'Comment "part 2" for the next breakdown.',
       sourceType: 'NotebookLM summary',
       sourceLink: '',
       riskNotes: 'Frame interpretations carefully and avoid presenting spiritual claims as absolute fact.',
@@ -65,7 +71,7 @@ const defaultState = {
   planner: [
     { id: 'plan-1', day: 'Monday', time: '08:30', title: 'Authority short', platform: 'Instagram', focus: 'Spirituality myth breakdown' },
     { id: 'plan-2', day: 'Wednesday', time: '14:00', title: 'Build-in-public update', platform: 'LinkedIn', focus: 'Content OS progress' },
-    { id: 'plan-3', day: 'Friday', time: '19:30', title: 'Founder reflection', platform: 'X', focus: 'Discipline + system lesson' },
+    { id: 'plan-3', day: 'Friday', time: '19:30', title: 'Founder reflection', platform: 'X', focus: 'Discipline and system lesson' },
   ],
   packs: [],
 }
@@ -76,6 +82,10 @@ const elements = {
   queueCount: document.getElementById('queueCount'),
   pipelineBoard: document.getElementById('pipelineBoard'),
   plannerGrid: document.getElementById('plannerGrid'),
+  weeklyThesis: document.getElementById('weeklyThesis'),
+  priorityProjects: document.getElementById('priorityProjects'),
+  approvalCheckpoints: document.getElementById('approvalCheckpoints'),
+  reuseOpportunities: document.getElementById('reuseOpportunities'),
   itemForm: document.getElementById('itemForm'),
   editorTitle: document.getElementById('editorTitle'),
   packDate: document.getElementById('packDate'),
@@ -88,6 +98,8 @@ const elements = {
   buildPost: document.getElementById('buildPost'),
   carryCount: document.getElementById('carryCount'),
   carryList: document.getElementById('carryList'),
+  packHistoryCount: document.getElementById('packHistoryCount'),
+  packHistory: document.getElementById('packHistory'),
 }
 
 const state = loadState()
@@ -218,6 +230,7 @@ function render() {
   renderPipeline()
   renderPlanner()
   renderPack()
+  renderWeeklyPlan()
   const selected = findSelectedItem()
   fillForm(selected)
   elements.editorTitle.textContent = state.selectedId ? 'Edit item' : 'New item'
@@ -245,7 +258,7 @@ function renderQueue() {
   elements.approvalQueue.innerHTML = queue.map((item) => `
     <button class="queue-item" data-select-id="${item.id}">
       <strong>${escapeHtml(item.title)}</strong>
-      <span>${toLabel(item.approvalStatus)} · ${escapeHtml(item.platformTargets.join(', '))}</span>
+      <span>${toLabel(item.approvalStatus)} | ${escapeHtml(item.platformTargets.join(', '))}</span>
     </button>
   `).join('')
   bindSelectionButtons()
@@ -312,6 +325,29 @@ function renderPlanner() {
   })
 }
 
+function renderWeeklyPlan() {
+  const weeklyPlan = state.weeklyPlan || structuredClone(defaultState.weeklyPlan)
+  elements.weeklyThesis.value = weeklyPlan.thesis || ''
+  elements.priorityProjects.value = (weeklyPlan.priorityProjects || []).join('\n')
+  elements.approvalCheckpoints.value = (weeklyPlan.approvalCheckpoints || []).join('\n')
+  elements.reuseOpportunities.value = (weeklyPlan.reuseOpportunities || []).join('\n')
+
+  ;[
+    ['weeklyThesis', 'thesis'],
+    ['priorityProjects', 'priorityProjects'],
+    ['approvalCheckpoints', 'approvalCheckpoints'],
+    ['reuseOpportunities', 'reuseOpportunities'],
+  ].forEach(([elementKey, field]) => {
+    elements[elementKey].oninput = (event) => {
+      const value = event.target.value
+      state.weeklyPlan[field] = field === 'thesis'
+        ? value
+        : value.split('\n').map((entry) => entry.trim()).filter(Boolean)
+      saveState()
+    }
+  })
+}
+
 function generateDailyPack() {
   const sourceItems = [...state.items].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 3)
   if (!sourceItems.length) return
@@ -349,12 +385,14 @@ function renderPack() {
     elements.packSummary.innerHTML = 'Generate a daily pack from your most recent items.'
     elements.shortsList.innerHTML = ''
     elements.shortCount.textContent = '0'
-    elements.authorityPlatform.textContent = '—'
+    elements.authorityPlatform.textContent = '-'
     elements.authorityPost.innerHTML = 'No pack yet.'
-    elements.buildProject.textContent = '—'
+    elements.buildProject.textContent = '-'
     elements.buildPost.innerHTML = 'No pack yet.'
     elements.carryCount.textContent = '0'
     elements.carryList.innerHTML = ''
+    elements.packHistoryCount.textContent = '0'
+    elements.packHistory.innerHTML = ''
     return
   }
 
@@ -375,6 +413,14 @@ function renderPack() {
   elements.buildPost.innerHTML = `<div class="pack-block"><strong>${escapeHtml(pack.buildInPublic.angle)}</strong><p>${escapeHtml(pack.buildInPublic.draft)}</p></div>`
   elements.carryCount.textContent = String(pack.approvalQueue.length)
   elements.carryList.innerHTML = pack.approvalQueue.length ? pack.approvalQueue.map((item) => `<div class="queue-item static">${escapeHtml(item)}</div>`).join('') : '<div class="empty-card">No carryover approvals.</div>'
+  elements.packHistoryCount.textContent = String(state.packs.length)
+  elements.packHistory.innerHTML = state.packs.map((entry) => `
+    <div class="queue-item static">
+      <strong>${escapeHtml(entry.date)}</strong>
+      <span>${escapeHtml(entry.priorityPillar)}</span>
+      <span>${escapeHtml(entry.objective)}</span>
+    </div>
+  `).join('')
 }
 
 function switchView(view) {

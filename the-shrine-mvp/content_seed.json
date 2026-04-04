@@ -1,0 +1,78 @@
+{
+  "alignment": [
+    {
+      "id": "align-001",
+      "command": "TODAY",
+      "title": "Today Alignment",
+      "body": "Today, return to breath, body, intention, and truth. Ask yourself: what must be protected, what must be released, and what must be built?"
+    },
+    {
+      "id": "mantra-001",
+      "command": "MANTRA",
+      "title": "Daily Mantra",
+      "body": "My roots are deep. My mind is clear. My steps are aligned."
+    },
+    {
+      "id": "rites-001",
+      "command": "RITES",
+      "title": "Simple Rite",
+      "body": "1. Breathe deeply 3 times. 2. Place one hand on chest and one on belly. 3. Speak one intention aloud. 4. Begin the day with deliberate action."
+    }
+  ],
+  "story": [
+    {
+      "id": "story-001",
+      "command": "STORY",
+      "title": "The Child and the Fire",
+      "body": "A child once asked why the elders sat so long around the fire. The elder said: because some truths only reveal themselves when a people slow down enough to hear them."
+    },
+    {
+      "id": "myth-001",
+      "command": "MYTH",
+      "title": "Mythic Reminder",
+      "body": "Every people who forget their symbols become vulnerable to other people’s meanings. Memory is a shield as much as it is a treasure."
+    },
+    {
+      "id": "wisdom-001",
+      "command": "WISDOM",
+      "title": "Wisdom",
+      "body": "What is repeated becomes ritual. What is ritualized becomes identity."
+    }
+  ],
+  "oracle": [
+    {
+      "id": "oracle-001",
+      "command": "ORACLE",
+      "title": "Oracle Guidance",
+      "body": "Today favors patience over force. Move with awareness. Listen before you decide."
+    },
+    {
+      "id": "moon-001",
+      "command": "FULL MOON",
+      "title": "Full Moon Cue",
+      "body": "Use this phase for release, review, gratitude, and clear intention. Avoid making fear your ritual."
+    },
+    {
+      "id": "num-001",
+      "command": "NUMEROLOGY",
+      "title": "Number Reflection",
+      "body": "Numbers can be used as mirrors for reflection, not prisons for certainty. Look for pattern, then test it against reality."
+    }
+  ],
+  "dreams": [
+    {
+      "id": "dream-001",
+      "command": "DREAM",
+      "title": "Dream Reflection",
+      "body": "Dreams are symbols before they are instructions. Ask: what feeling stayed with me, and where in waking life does that feeling already live?"
+    }
+  ],
+  "play": [
+    {
+      "id": "riddle-001",
+      "command": "RIDDLE",
+      "title": "Riddle",
+      "body": "What walks with you every day, grows long in the evening, and disappears in darkness? Answer: your shadow."
+    }
+  ]
+}

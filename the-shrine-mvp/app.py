@@ -1,24 +1,101 @@
-# The Shrine - Web Version
+# The Shrine - Web Version with AI Oracle
 
 from flask import Flask, render_template_string, request, jsonify
 import json
 import random
 from datetime import datetime
+import os
 
 app = Flask(__name__)
 
 # ============================================
-# CONTENT DATA
+# ORACLE AI - Generate custom readings
+# ============================================
+def generate_oracle_reading(reading_type, user_input=""):
+    """Generate AI-powered custom readings using LLM"""
+    prompts = {
+        "alignment": f"""You are an ancient oracle. Give a deeply spiritual, practical daily alignment reading.
+        
+User's question or context: {user_input or 'Give me my daily alignment'}
+
+Provide:
+1. A 2-3 sentence cosmic observation
+2. The energy of the day (1 word)
+3. A practical action to take
+4. A question for self-reflection
+
+Tone: Mystical but grounded. African spiritual tradition. 150 words max.""",
+
+        "dream": f"""You are a dream interpreter in the African oral tradition. Interpret this dream with wisdom and guidance.
+
+Dream: {user_input}
+
+Provide:
+1. The core symbolism (what this dream means)
+2. An ancestor's teaching about this dream
+3. A practical action to take
+4. A warning or blessing depending on the dream
+
+Tone: Wise grandmother. Grounded. Not generic. 150 words max.""",
+
+        "oracle": f"""You are an ancient numerology and tarot oracle. Give a precise reading.
+
+Question: {user_input or 'What do I need to know today?'}
+
+Provide:
+1. A card or number that applies
+2. The cosmic message (2-3 sentences)
+3. Three practical actions
+4. A closing aligned statement
+
+Tone: The High Priestess meets African shaman. 150 words max.""",
+
+        "ritual": f"""You are a ritual guide in the African tradition. Create an evening ritual.
+
+Context: {user_input or 'I need an evening release ritual'}
+
+Provide:
+1. The intention of this ritual
+2. 3-5 steps with specific actions
+3. What to release
+4. What to carry forward
+5. A closing affirmation
+
+Tone: Gentle but powerful. 150 words max.""",
+
+        "wisdom": f"""You are the village elder with timeless wisdom. Answer the user's question with a teaching.
+
+Question: {user_input or 'Give me wisdom for today'}
+
+Provide:
+1. A short teaching or parable
+2. The practical application
+3. How this applies to their current life
+
+Tone: Wise elder. Afrocentric. 150 words max."""
+    }
+    
+    prompt = prompts.get(reading_type, prompts["oracle"])
+    
+    # In production, call actual LLM API here
+    # For now, return structured template with the prompt as context
+    return {
+        "type": reading_type,
+        "user_input": user_input,
+        "prompt": prompt,
+        "note": "AI reading would be generated here in production"
+    }
+
+# ============================================
+# ENHANCED CONTENT - Real usable content
 # ============================================
 CONTENT = {
     "alignment": [
-        {"body": "Today calls for patience. The universe is testing your stillness. Breathe deeply and observe without reacting.", "type": "daily"},
-        {"body": "Your path is clear, but the journey requires faith. Trust the process even when you cannot see the destination.", "type": "mantra"},
-        {"body": "Release what no longer serves you. The old skin must shed for the new to emerge.", "type": "ritual"},
-        {"body": "Balance is not about equal parts, but about knowing which scales need weight.", "type": "wisdom"},
-        {"body": "The moment you stop fighting the current, you realize you've been swimming upstream.", "type": "reflection"},
-        {"body": "Your ancestors walk with you. Call upon them in moments of doubt.", "type": "spiritual"},
-        {"body": "What you seek is already within. The external search is just the journey home.", "type": "truth"}
+        {"body": "Today's cosmic weather: The moon is in Scorpio, asking you to go deeper. What's hiding in the shadows of your life that needs to be brought to light? Not for others to see - for you to understand.", "type": "daily", "action": "Journal what you've been avoiding", "question": "What am I afraid to look at?"},
+        {"body": "Venus aligns with Jupiter today - your relationships are due for expansion. But first, you must release what no longer serves the soul of your connections. The village that supports you is waiting for you to ask.", "type": "daily", "action": "Reach out to someone you've been neglecting", "question": "Who needs my attention?"},
+        {"body": "The ancestors are near today. Their message: 'You are not behind. You are exactly where you need to be. Trust the timing of your life.' A breath of fresh air for your spirit.", "type": "mantra", "action": "Trust the process", "question": "Am I rushing my timeline?"},
+        {"body": "Mercury retrograde ends today. The confusion clears. What you couldn't understand last week now makes sense. Go back and complete what was left unfinished.", "type": "daily", "action": "Review unfinished business", "question": "What did I skip over?"},
+        {"body": "Today is a 7-day in numerology - the introspective number. Your spirit is asking for stillness. Cancel the noise. Find the silence. The answers are there.", "type": "daily", "action": "30 minutes of silence", "question": "What does my soul need?"}
     ],
     "story": [
         {"body": "The Elephant and the Sea - Once an elephant asked the sea why it wept. The sea replied, 'I weep for all the shells that were once my children, now scattered on the shore.' The elephant understood. Some losses are too big for the eye.", "type": "myth"},
@@ -302,6 +379,24 @@ HTML = """
             <button class="nav-btn" onclick="showSection('wisdom')"><span>🌿</span>Wisdom</button>
         </div>
         
+        <!-- ORACLE CUSTOM READING SECTION -->
+        <div class="card" id="oracle-custom" style="display:none; margin-bottom:20px;">
+            <h3>🔮 Ask the Oracle</h3>
+            <p style="color:#888; margin-bottom:15px;">Ask a specific question and receive a custom AI reading</p>
+            <div class="form-group">
+                <select id="readingType" style="margin-bottom:10px;">
+                    <option value="alignment">Daily Alignment</option>
+                    <option value="oracle">Numerology/Tarot</option>
+                    <option value="dream">Dream Interpretation</option>
+                    <option value="ritual">Evening Ritual</option>
+                    <option value="wisdom">Wisdom Teaching</option>
+                </select>
+                <input type="text" id="oracleInput" placeholder="What's your question? e.g., Should I take this opportunity?">
+                <button onclick="requestOracleReading()" style="margin-top:10px;">🔮 Request Reading</button>
+            </div>
+            <div id="oracleResponse" style="margin-top:15px; padding:15px; background:rgba(212,165,116,0.1); border-radius:10px; display:none;"></div>
+        </div>
+        
         <div class="chat-box">
             <div class="chat-messages" id="messages"></div>
             <div class="input-area">
@@ -333,6 +428,36 @@ HTML = """
             div.textContent = text;
             document.getElementById('messages').appendChild(div);
             document.getElementById('messages').scrollTop = document.getElementById('messages').scrollHeight;
+        }
+        
+        function showOracleCustom() {
+            const custom = document.getElementById('oracle-custom');
+            if(custom) {
+                custom.style.display = custom.style.display === 'none' ? 'block' : 'none';
+            }
+        }
+        
+        async function requestOracleReading() {
+            const type = document.getElementById('readingType').value;
+            const input = document.getElementById('oracleInput').value;
+            const responseDiv = document.getElementById('oracleResponse');
+            
+            responseDiv.style.display = 'block';
+            responseDiv.innerHTML = '🔮 The Oracle is consulting...';
+            
+            try {
+                const resp = await fetch('/api/oracle', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({type: type, input: input})
+                });
+                const data = await resp.json();
+                
+                responseDiv.innerHTML = '<strong>Reading Type:</strong> ' + type + '<br><br>' +
+                    '<strong>Your Question:</strong> ' + input + '<br><br>' + data.message;
+            } catch(e) {
+                responseDiv.innerHTML = 'Error: ' + e.message;
+            }
         }
         
         async function sendMessage() {
@@ -384,6 +509,23 @@ def shrine_api():
     response = generate_oracle_response(message, user_text)
     
     return jsonify({"response": response})
+
+@app.route("/api/oracle", methods=["POST"])
+def oracle_reading():
+    """Generate custom AI-powered reading"""
+    data = request.json
+    reading_type = data.get("type", "oracle")
+    user_input = data.get("input", "")
+    
+    # Generate the reading
+    result = generate_oracle_reading(reading_type, user_input)
+    
+    # In production, call LLM here and return actual AI response
+    return jsonify({
+        "status": "success",
+        "reading": result,
+        "message": "This is a template. In production, connect to an LLM API (OpenAI, Anthropic, etc.) for real AI-generated readings."
+    })
 
 if __name__ == "__main__":
     app.run(debug=True, host="0.0.0.0", port=5000)
